@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-fra
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.framarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-fra")
+  (:iri-base "https://itonami.cloud/ns/fra-market-entry-compliance#")
+
+  (class :fra-market-entry-compliance/StatutoryRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:fra-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fra-market-entry-compliance/entityId)
+    (:required [:fra-market-entry-compliance/entityId :fra-market-entry-compliance/iso3166Code :fra-market-entry-compliance/registrationDate :fra-market-entry-compliance/siretNumber :fra-market-entry-compliance/euEstablishmentVerified :fra-market-entry-compliance/siretVerified])
+    (:invariant "siretVerified must be true before euEstablishmentVerified can transition to true")
+    (:meaning "Enforces that every StatutoryRegistration carries a valid ISO3166 code and that siretVerified is true before euEstablishmentVerified can be"))
+
+  (class :fra-market-entry-compliance/CompliancePhase
+    (:extends [:kotoba/Resource])
+    (:implements [:fra-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fra-market-entry-compliance/phaseId)
+    (:required [:fra-market-entry-compliance/phaseId :fra-market-entry-compliance/phaseName :fra-market-entry-compliance/startedAt :fra-market-entry-compliance/completedAt :fra-market-entry-compliance/isBlocking :fra-market-entry-compliance/entityId])
+    (:invariant "completedAt must be null or after startedAt, and no phase may complete if a prior blocking phase is incomplete")
+    (:meaning "Ensures compliance phases follow a defined sequence and that no phase completes before its predecessor."))
+
+  (class :fra-market-entry-compliance/RegionalCultureEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fra-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fra-market-entry-compliance/cultureEntryId)
+    (:required [:fra-market-entry-compliance/cultureEntryId :fra-market-entry-compliance/category :fra-market-entry-compliance/name :fra-market-entry-compliance/sourceUrl :fra-market-entry-compliance/retrievedAt :fra-market-entry-compliance/summary])
+    (:invariant "sourceUrl must be non-empty and retrievedAt must be set; summary must only state what the cited source confirms")
+    (:meaning "Guarantees that every RegionalCultureEntry cites a source URL that was actually fetched and read, mirroring the statute catalog discipline."))
+
+  (class :fra-market-entry-compliance/MarketEntryGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:fra-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fra-market-entry-compliance/governorId)
+    (:required [:fra-market-entry-compliance/governorId :fra-market-entry-compliance/iso3166Code :fra-market-entry-compliance/hardGateCount :fra-market-entry-compliance/lastEvaluatedAt :fra-market-entry-compliance/isActive :fra-market-entry-compliance/entityId :fra-market-entry-compliance/cultureEntryId])
+    (:invariant "hardGateCount must equal the count of registrations with unresolved HARD gates (eu-establishment-missing or siret-unverified)")
+    (:meaning "Maintains consistency between the governor's hardGateCount and the actual unresolved HARD gates across all registrations it governs."))
+
+  (class :fra-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fra-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fra-market-entry-compliance/ledgerEntryId)
+    (:required [:fra-market-entry-compliance/ledgerEntryId :fra-market-entry-compliance/actionType :fra-market-entry-compliance/actorId :fra-market-entry-compliance/occurredAt :fra-market-entry-compliance/outcome :fra-market-entry-compliance/phaseId])
+    (:invariant "occurredAt must be set at creation time and no field may be altered after the entry is recorded")
+    (:meaning "Ensures audit ledger entries are append-only and never modified after creation, preserving the compliance trail."))
+
+  (relation :fra-market-entry-compliance/hasCompliancePhase
+    (:from :fra-market-entry-compliance/StatutoryRegistration)
+    (:to :fra-market-entry-compliance/CompliancePhase)
+    (:foreign-key :fra-market-entry-compliance/entityId))
+
+  (relation :fra-market-entry-compliance/governedBy
+    (:from :fra-market-entry-compliance/StatutoryRegistration)
+    (:to :fra-market-entry-compliance/MarketEntryGovernor)
+    (:foreign-key :fra-market-entry-compliance/entityId))
+
+  (relation :fra-market-entry-compliance/auditedBy
+    (:from :fra-market-entry-compliance/CompliancePhase)
+    (:to :fra-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :fra-market-entry-compliance/phaseId))
+
+  (relation :fra-market-entry-compliance/cataloguedUnder
+    (:from :fra-market-entry-compliance/RegionalCultureEntry)
+    (:to :fra-market-entry-compliance/MarketEntryGovernor)
+    (:foreign-key :fra-market-entry-compliance/cultureEntryId))
+
+  (action :fra-market-entry-compliance/verify-siret
+    (:target :fra-market-entry-compliance/StatutoryRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates the SIRET number against the official French business registry and sets siretVerified accordingly."))
+
+  (action :fra-market-entry-compliance/confirm-eu-establishment
+    (:target :fra-market-entry-compliance/StatutoryRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies and records EU single-market establishment status, clearing the eu-establishment-missing HARD gate."))
+
+  (action :fra-market-entry-compliance/advance-compliance-phase
+    (:target :fra-market-entry-compliance/CompliancePhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a compliance phase from started to completed, unblocking downstream phases."))
+
+  (action :fra-market-entry-compliance/register-culture-entry
+    (:target :fra-market-entry-compliance/RegionalCultureEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds a new regional-culture catalog entry with mandatory source URL and retrieval timestamp."))
+
+  (action :fra-market-entry-compliance/record-audit-entry
+    (:target :fra-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit record capturing a compliance decision or gate evaluation outcome."))
+
+)
