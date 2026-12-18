@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryGovernor } from './MarketEntryGovernor.js';
+import type { Iso3166FraConceptNode } from './Iso3166FraConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RegionalCultureEntry {
+export namespace Iso3166FraCrosswalkEdge {
   export type PropertyKeys =
-    | 'category'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
-    | 'cultureEntryId'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'name'
-    | 'retrievedAt'
-    | 'sourceUrl'
-    | 'summary'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogEntries: MarketEntryGovernor.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166FraConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Category'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly category: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,9 +58,9 @@ export namespace RegionalCultureEntry {
     /**
      *   property status: active
      *
-     *   display name: 'CultureEntryId'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly cultureEntryId: $PropType['string'];
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +82,33 @@ export namespace RegionalCultureEntry {
     /**
      *   property status: active
      *
-     *   display name: 'Name'
+     *   display name: 'MappingRelation'
      */
-    readonly name: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceUrl'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceUrl: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Summary'
+     *   display name: 'TargetConceptCode'
      */
-    readonly summary: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace RegionalCultureEntry {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RegionalCultureEntry, RegionalCultureEntry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166FraCrosswalkEdge, Iso3166FraCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegionalCultureEntry.Props = keyof RegionalCultureEntry.Props,
-  > = $Osdk.Instance<RegionalCultureEntry, OPTIONS, K>;
+    K extends keyof Iso3166FraCrosswalkEdge.Props = keyof Iso3166FraCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166FraCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RegionalCultureEntry.Props = keyof RegionalCultureEntry.Props,
+    K extends keyof Iso3166FraCrosswalkEdge.Props = keyof Iso3166FraCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RegionalCultureEntry extends $ObjectTypeDefinition {
+export interface Iso3166FraCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RegionalCultureEntry';
-  primaryKeyApiName: 'cultureEntryId';
+  apiName: 'Iso3166FraCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RegionalCultureEntry.ObjectSet;
-    props: RegionalCultureEntry.Props;
-    linksType: RegionalCultureEntry.Links;
-    strictProps: RegionalCultureEntry.StrictProps;
-    requiredProps: 'cultureEntryId';
-    apiName: 'RegionalCultureEntry';
-    description: 'A catalog entry for a French regional cultural item — national dish, protected product, beverage, craft, festival, or heritage site — sourced from verified references.';
-    displayName: 'Regional Culture Entry';
+    objectSet: Iso3166FraCrosswalkEdge.ObjectSet;
+    props: Iso3166FraCrosswalkEdge.Props;
+    linksType: Iso3166FraCrosswalkEdge.Links;
+    strictProps: Iso3166FraCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166FraCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-FRA concepts to external registries.';
+    displayName: 'ISO3166-FRA Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,30 @@ export interface RegionalCultureEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogEntries: $ObjectMetadata.Link<MarketEntryGovernor, true>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166FraConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cultureEntryId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Category'
+       *   display name: 'CanonicalTargetId'
        */
-      category: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,9 +193,9 @@ export interface RegionalCultureEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CultureEntryId'
+       *   display name: 'CrosswalkEdgeId'
        */
-      cultureEntryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +217,33 @@ export interface RegionalCultureEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Name'
+       *   display name: 'MappingRelation'
        */
-      name: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceUrl'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Summary'
+       *   display name: 'TargetConceptCode'
        */
-      summary: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface RegionalCultureEntry extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RegionalCultureEntry';
+    rid: 'ri.Iso3166FraCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'cultureEntryId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RegionalCultureEntry = {
+export const Iso3166FraCrosswalkEdge = {
   type: 'object',
-  apiName: 'RegionalCultureEntry',
+  apiName: 'Iso3166FraCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cultureEntryId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RegionalCultureEntry',
+    rid: 'ri.Iso3166FraCrosswalkEdge',
   },
-} satisfies RegionalCultureEntry & { internalDoNotUseMetadata: { rid: string } } as RegionalCultureEntry;
+} satisfies Iso3166FraCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166FraCrosswalkEdge;
